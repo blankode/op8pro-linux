@@ -1,0 +1,34 @@
+diff --git a/drivers/power/supply/qcom_pm8150b_charger.c b/drivers/power/supply/qcom_pm8150b_charger.c
+--- a/drivers/power/supply/qcom_pm8150b_charger.c
++++ b/drivers/power/supply/qcom_pm8150b_charger.c
+@@ -1266,9 +1266,12 @@
+ 		chip->server_hold = true;
+ 	else if (soc <= SERVER_RESUME_SOC && vbat <= SERVER_RESUME_UV)
+ 		chip->server_hold = false;
+-	if (!online || chip->server_hold || temp < SERVER_MIN_TEMP_DC ||
+-	    temp > SERVER_MAX_TEMP_DC || health != POWER_SUPPLY_HEALTH_GOOD ||
+-	    chip->aux_faults) {
++	if (!online || chip->server_hold || temp < SERVER_MIN_TEMP_DC ||
++	    temp > SERVER_MAX_TEMP_DC || health != POWER_SUPPLY_HEALTH_GOOD ||
++	    chip->aux_faults) {
++		dev_info_ratelimited(chip->dev,
++			"charge blocked: usb=%d hold=%d temp=%d health=%d aux=0x%x soc=%d vbat=%d\n",
++			online, chip->server_hold, temp, health, chip->aux_faults, soc, vbat);
+ 		smb5_policy_reset(chip);
+ 		chip->policy_charge_enable = false;
+ 		goto apply;
+@@ -1364,8 +1367,12 @@
+ 	ret = smb5_charge_session_check(chip, &online);
+ 	if (ret)
+ 		goto fault;
+-	if (chip->charge_timeout || !online)
+-		chip->policy_charge_enable = false;
++	if (chip->charge_timeout || !online)
++		chip->policy_charge_enable = false;
++	if (online && (!chip->user_charge_enable || chip->charge_timeout))
++		dev_info_ratelimited(chip->dev,
++			"charge permission blocked: user=%d timeout=%d\n",
++			chip->user_charge_enable, chip->charge_timeout);
+ 	ret = smb5_apply_charge_enable(chip);
+ 	if (ret)
+ 		goto fault;

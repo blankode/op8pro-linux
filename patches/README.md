@@ -55,3 +55,12 @@ The charging-enabled implementation remains unverified. Do not publish
 guessed driver code or distribute the diagnostic build as a working UPS fix.
 No personal services, credentials, device firmware, backups or application
 data belong here.
+
+## 2026-12-11: charging permission recovery
+
+Two targeted candidate patches derived from recovered historical driver source files (not a verified exact build tree):
+
+- `power-diag-restore-policy-permission.patch`: removes the earlier explicit user permission prohibition and defaults permission on. Hardware enable remains gated by policy and suspend state. This is for the older source only; do not use it to downgrade the latest safety guards.
+- `ups-diag-charge-gate-diagnostics.patch`: the recovered newer UPS source already sets `user_charge_enable = true` and accepts policy-gated requests. This patch logs the remaining policy/permission blocks without weakening protection. No charging thresholds, register values, current limits, timeout or sensor checks are relaxed.
+
+Use the exact original local source tree (including gauge, DTS and auxiliary sensor changes). Run `git apply --check` before applying either patch. Do not stack them on unrelated revisions. These are source-only candidates, not compiled or hardware-validated. The latest running phone showed a critical battery and earlier upstream boot had invalid telemetry; do not use that upstream boot for charging or bypass hardware/thermal protections. Use supervised testing only after the actual source and matching configuration are verified.
